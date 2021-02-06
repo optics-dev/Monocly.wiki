@@ -1,4 +1,3 @@
-# Monocly 
 Welcome to Monocly, the R&D lab for Monocle 3. We grow experiments here, adding them back into the Monocle `3.x` branch as they mature, or deleting them and replacing them with confirmed `3.x` code as we go. This codebase will not "become" Monocle 3; it is a source of ideas & code to be copied back into the main repo.
 
 # Focus
