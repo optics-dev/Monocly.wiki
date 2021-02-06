@@ -22,7 +22,23 @@ Because this macro is performing some quite advanced calculations, we need to dr
 #### Learning about scala.quoted.Quotes
 The best source of documentation for Quotes is [the code itself](https://github.com/lampepfl/dotty/blob/M3/library/src/scala/quoted/Quotes.scala). It is essentially an interface declaration that does not betray any implementation, but describes all the constructs expressible in the Scala language. All the types are bare type declarations, like `type Term`; "static" methods like `Term.blah` are found on `TermModule` and extension methods on `Term` instances are found in `TermMethods`. All of the concepts use this naming convention. You can quickly skip to anything by typing `(concept)M` (eg `TermM`, `SelectM`, etc) in your browser search bar, which will immediately bring you to the `XXXModule` and `XXXMethods` definitions. I find it useful to have a link to the Quotes code in my browser bookmark toolbar, which lets me quickly skip in and out of the doco without breaking flow.
 
+### Code structure
+The macro flow is broken into two phases:
+1. *Parsing*: Parse the supplied code into a list of `FocusAction`s, describing what is to be done.
+2. *Generation*: Generate code that creates an optic for each `FocusAction` and composes them together. 
+
+The [`FocusImpl`](https://github.com/optics-dev/Monocly/blob/8184ad3612e9873515e4d1eef96640f1534f7794/src/main/scala/optics/internal/focus/FocusImpl.scala#L14) class shows the two phases being run, and either returning the generated code or reporting an error.
 
 ### Cake pattern
-The Focus codebase uses the so-called "cake pattern", meaning that functions live in traits, and dependencies between the traits are expressed as self-types, that is `class MyModule {this: SomeOtherModule => ...}`. 
+The Focus codebase uses the so-called "cake pattern", meaning that functions live in traits, and dependencies between the traits are expressed as self-types, that is `class MyModule {this: SomeOtherModule => ...}`. This pattern works nicely for this style of code, but is also necessary, so that the compiler can sew together all the types that hang off the one instance of `Quotes` and treat them the same way.
 
+### FocusBase
+The [`FocusBase`](https://github.com/optics-dev/Monocly/blob/master/src/main/scala/optics/internal/focus/FocusBase.scala) module is used by every module in the macro. It provides: 
+- The macro's `scala.quoted.Quotes` instance, called `macroContext` to avoid conflicting with `scala.quoted.quotes`.
+- The `FocusAction` enum, with a case per "thing" that can be described with the macro argument.
+- The `FocusError` enum, which describes every possible error condition obtainable inside the macro.
+- `type FocusResult[A] = Either[FocusResult, A]`
+- `trait FocusParser`, which describes the slightly complicated type signature that Parser modules need to satisfy.
+
+### ParserLoop
+The 
