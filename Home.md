@@ -11,11 +11,19 @@ Focus is the flagship feature of Monocle 3, currently being developed here in Mo
 `bobsBurgers.focus(_.employees.each.role.bonus.some).getAll()` // Applies the generated traversal to `bobsBurgers`, returning a `List[Money]`
 
 ## Contributing to Focus
-The front door to the Focus macro lives at [optics.poly.Focus](https://github.com/optics-dev/Monocly/blob/master/src/main/scala/optics/poly/Focus.scala). The implementation is all marked package-private, and stashed away in [optics.internal.focus](https://github.com/optics-dev/Monocly/tree/master/src/main/scala/optics/internal/focus). We welcome contributors, it's a great way to cut your teeth on Scala 3 metaprogramming. Look out for the issues marked as "Good first issue"!
+We welcome contributors, it's a great way to cut your teeth on Scala 3 metaprogramming. Look out for the issues marked as "Good first issue"!
+
+The front door to the Focus macro lives at [optics.poly.Focus](https://github.com/optics-dev/Monocly/blob/master/src/main/scala/optics/poly/Focus.scala). The implementation is all marked package-private, and stashed away in [optics.internal.focus](https://github.com/optics-dev/Monocly/tree/master/src/main/scala/optics/internal/focus). 
 
 ### Scala 3 macros
 Scala 3 macros, for most writers, consist of nested quotes (`'{...}` for terms, `'[...]` for types) and splices `${...}` which dynamically assemble code inside the compiler, in a way that would be fairly familiar to macro users in other languages like Lisp. You can learn more about them [here](http://dotty.epfl.ch/docs/reference/metaprogramming/toc.html).
 
+Because this macro is performing some quite advanced calculations, we need to drop down to the next level down from `Expr`s and `Type`s; that is, `Term`s and `TypeRepr`s. These types are only available inside the `reflect` field of the macro implementation's implicit `scala.quoted.Quotes` context. The `reflect` object gives access to the internals of TASTy (Typed Abstract Syntax Trees, Scala's pre-bytecode intermediate language that allows for compatibility and translation between Scala versions), which are accessible inside the `.reflect` property of `scala.quoted.Quotes`. It is quite possible to generate uncompilable nonsense through this interface, so care must be taken. 
+
+### Exploring Quotes
+The best source of documentation for Quotes is [the code itself](https://github.com/lampepfl/dotty/blob/M3/library/src/scala/quoted/Quotes.scala), which is quite clear. 
+
+
 ### Cake pattern
-The Focus codebase uses the so-called "cake pattern", meaning that functions live in traits, and dependencies between the traits are expressed as self-types, that is `class MyModule {this: SomeOtherModule => ...}`. This is because we need to access the internals of TASTy (Typed Abstract Syntax Trees, Scala's pre-bytecode intermediate language that allows for compatibility and translation between Scala versions), which are accessible inside the `.reflect` property of `scala.quoted.Quotes`. 
+The Focus codebase uses the so-called "cake pattern", meaning that functions live in traits, and dependencies between the traits are expressed as self-types, that is `class MyModule {this: SomeOtherModule => ...}`. 
 
