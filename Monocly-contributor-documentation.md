@@ -29,10 +29,10 @@ The macro flow is broken into two phases:
 
 The [`FocusImpl`](https://github.com/optics-dev/Monocly/blob/8184ad3612e9873515e4d1eef96640f1534f7794/src/main/scala/optics/internal/focus/FocusImpl.scala#L14) class shows the two phases being run, and either returning the generated code or reporting an error.
 
-### Cake pattern
+#### Cake pattern
 The Focus codebase uses the so-called "cake pattern", meaning that functions live in traits, and dependencies between the traits are expressed as self-types, that is `class MyModule {this: SomeOtherModule => ...}`. This pattern works nicely for this style of code, but is also necessary, so that the compiler can sew together all the types that hang off the one instance of `Quotes` and treat them the same way.
 
-### FocusBase
+#### FocusBase
 The [`FocusBase`](https://github.com/optics-dev/Monocly/blob/master/src/main/scala/optics/internal/focus/FocusBase.scala) module is used by every module in the macro. It provides: 
 - The macro's `scala.quoted.Quotes` instance, called `macroContext` to avoid conflicting with `scala.quoted.quotes`.
 - The `FocusAction` enum, with a case per "thing" that can be described with the macro argument.
@@ -40,5 +40,9 @@ The [`FocusBase`](https://github.com/optics-dev/Monocly/blob/master/src/main/sca
 - `type FocusResult[A] = Either[FocusResult, A]`
 - `trait FocusParser`, which describes the slightly complicated type signature that Parser modules need to satisfy.
 
-### ParserLoop
-The 
+#### ParserLoop
+#### GeneratorLoop
+### Adding a feature
+#### Parsers
+#### Learning how to parse for some new feature
+#### Generators
